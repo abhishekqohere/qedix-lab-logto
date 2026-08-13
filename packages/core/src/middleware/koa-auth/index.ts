@@ -29,7 +29,7 @@ export const verifyBearerTokenFromRequest = async (
   if ((!isProduction || isIntegrationTest) && userId) {
     // This log is distracting in integration tests.
     if (!isIntegrationTest) {
-      devConsole.warn(`Found dev user ID ${userId}, skip token validation.`);
+      devConsole.warn(`Found dev user ID ${userId}, skipping token validation.`);
     }
 
     return {
