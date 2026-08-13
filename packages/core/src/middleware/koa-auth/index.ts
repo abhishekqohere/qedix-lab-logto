@@ -106,10 +106,12 @@ export default function koaAuth<StateT, ContextT extends IRouterParamContext, Re
       audience
     );
 
+    if (sub === clientId) {
     assertThat(
       scopes.includes(PredefinedScope.All),
       new RequestError({ code: 'auth.forbidden', status: 403 })
     );
+    }
 
     ctx.auth = {
       type: sub === clientId ? 'app' : 'user',
