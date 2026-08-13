@@ -106,12 +106,16 @@ const createRouters = (tenant: TenantContext) => {
   const anonymousRouter: AnonymousRouter = new Router();
 
   const userRouter: UserRouter = new Router();
-  userRouter.use(koaOidcAuth(tenant));
   userRouter.use(koaEmailI18n(tenant.queries));
   // TODO(LOG-10147): Rename to koaApiHooks, this middleware is used for both management API and user API
   userRouter.use(koaManagementApiHooks(tenant.libraries.hooks));
   accountRoutes(userRouter, tenant);
-  verificationRoutes(userRouter, tenant);
+
+  const verificationRouter: UserRouter = new Router();
+  verificationRouter.use(koaOidcAuth(tenant));
+  verificationRouter.use(koaEmailI18n(tenant.queries));
+  verificationRouter.use(koaManagementApiHooks(tenant.libraries.hooks));
+  verificationRoutes(verificationRouter, tenant);
 
   // General anonymous APIs - publicly accessible
   wellKnownRoutes(anonymousRouter, tenant);
@@ -122,13 +126,13 @@ const createRouters = (tenant: TenantContext) => {
   wellKnownOpenApiRoutes(anonymousRouter, {
     experienceRouters: [experienceRouter],
     managementRouters: [managementRouter, anonymousRouter],
-    userRouters: [userRouter],
+    userRouters: [userRouter, verificationRouter],
   });
 
   // The swagger.json should contain all API routers.
-  swaggerRoutes(anonymousRouter, [managementRouter, anonymousRouter, experienceRouter, userRouter]);
+  swaggerRoutes(anonymousRouter, [managementRouter, anonymousRouter, experienceRouter, userRouter, verificationRouter]);
 
-  return [experienceRouter, interactionRouter, managementRouter, anonymousRouter, userRouter];
+  return [experienceRouter, interactionRouter, managementRouter, anonymousRouter, userRouter, verificationRouter];
 };
 
 export default function initApis(tenant: TenantContext): Koa {
