@@ -67,12 +67,17 @@ const createRouters = (tenant: TenantContext) => {
   experienceRouter.use(koaEmailI18n(tenant.queries));
   experienceApiRoutes(experienceRouter, tenant);
 
+  const applicationRouter: ManagementApiRouter = new Router();
+  applicationRouter.use(koaAuth(tenant.envSet, getManagementApiResourceIndicator(tenant.id)));
+  applicationRouter.use(koaTenantGuard(tenant.id, tenant.queries));
+  applicationRouter.use(koaManagementApiHooks(tenant.libraries.hooks));
+  applicationRoutes(applicationRouter, tenant);
+
   const managementRouter: ManagementApiRouter = new Router();
   managementRouter.use(koaAuth(tenant.envSet, getManagementApiResourceIndicator(tenant.id)));
   managementRouter.use(koaTenantGuard(tenant.id, tenant.queries));
   managementRouter.use(koaManagementApiHooks(tenant.libraries.hooks));
 
-  applicationRoutes(managementRouter, tenant);
   logtoConfigRoutes(managementRouter, tenant);
   connectorRoutes(managementRouter, tenant);
   resourceRoutes(managementRouter, tenant);
@@ -126,9 +131,9 @@ const createRouters = (tenant: TenantContext) => {
   });
 
   // The swagger.json should contain all API routers.
-  swaggerRoutes(anonymousRouter, [managementRouter, anonymousRouter, experienceRouter, userRouter]);
+  swaggerRoutes(anonymousRouter, [applicationRouter, managementRouter, anonymousRouter, experienceRouter, userRouter]);
 
-  return [experienceRouter, interactionRouter, managementRouter, anonymousRouter, userRouter];
+  return [experienceRouter, interactionRouter, applicationRouter, managementRouter, anonymousRouter, userRouter];
 };
 
 export default function initApis(tenant: TenantContext): Koa {
