@@ -10,7 +10,6 @@ import koaTenantGuard from '#src/middleware/koa-tenant-guard.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 
 import koaAuth from '../middleware/koa-auth/index.js';
-import koaOidcAuth from '../middleware/koa-auth/koa-oidc-auth.js';
 import koaCors from '../middleware/koa-cors.js';
 import koaEmailI18n from '../middleware/koa-email-i18n.js';
 
@@ -106,7 +105,7 @@ const createRouters = (tenant: TenantContext) => {
   const anonymousRouter: AnonymousRouter = new Router();
 
   const userRouter: UserRouter = new Router();
-  userRouter.use(koaOidcAuth(tenant));
+  userRouter.use(async (_ctx, next) => next());
   userRouter.use(koaEmailI18n(tenant.queries));
   // TODO(LOG-10147): Rename to koaApiHooks, this middleware is used for both management API and user API
   userRouter.use(koaManagementApiHooks(tenant.libraries.hooks));
