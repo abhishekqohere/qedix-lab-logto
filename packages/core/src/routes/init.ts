@@ -10,12 +10,11 @@ import koaTenantGuard from '#src/middleware/koa-tenant-guard.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 
 import koaAuth from '../middleware/koa-auth/index.js';
-import koaOidcAuth from '../middleware/koa-auth/koa-oidc-auth.js';
 import koaCors from '../middleware/koa-cors.js';
 import koaEmailI18n from '../middleware/koa-email-i18n.js';
 
 import { accountApiPrefix } from './account/constants.js';
-import accountRoutes from './account/index.js';
+import createUserRouter from './user-router.js';
 import accountCentersRoutes from './account-center/index.js';
 import adminUserRoutes from './admin-user/index.js';
 import applicationRoutes from './applications/application.js';
@@ -52,7 +51,7 @@ import swaggerRoutes from './swagger/index.js';
 import systemRoutes from './system.js';
 import type { AnonymousRouter, ManagementApiRouter, UserRouter } from './types.js';
 import userAssetsRoutes from './user-assets.js';
-import verificationRoutes, { verificationApiPrefix } from './verification/index.js';
+import { verificationApiPrefix } from './verification/index.js';
 import verificationCodeRoutes from './verification-code.js';
 import wellKnownRoutes from './well-known/index.js';
 import wellKnownOpenApiRoutes from './well-known/well-known.openapi.js';
@@ -105,13 +104,7 @@ const createRouters = (tenant: TenantContext) => {
   // General anonymous router for publicly accessible APIs
   const anonymousRouter: AnonymousRouter = new Router();
 
-  const userRouter: UserRouter = new Router();
-  userRouter.use(koaOidcAuth(tenant));
-  userRouter.use(koaEmailI18n(tenant.queries));
-  // TODO(LOG-10147): Rename to koaApiHooks, this middleware is used for both management API and user API
-  userRouter.use(koaManagementApiHooks(tenant.libraries.hooks));
-  accountRoutes(userRouter, tenant);
-  verificationRoutes(userRouter, tenant);
+  const userRouter = createUserRouter(tenant);
 
   // General anonymous APIs - publicly accessible
   wellKnownRoutes(anonymousRouter, tenant);
