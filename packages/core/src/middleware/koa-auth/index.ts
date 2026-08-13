@@ -1,4 +1,4 @@
-import { adminTenantId, defaultManagementApi, PredefinedScope } from '@logto/schemas';
+import { adminTenantId, defaultManagementApi } from '@logto/schemas';
 import type { Optional } from '@silverhand/essentials';
 import type { JWK } from 'jose';
 import { createLocalJWKSet, jwtVerify } from 'jose';
@@ -107,7 +107,7 @@ export default function koaAuth<StateT, ContextT extends IRouterParamContext, Re
     );
 
     assertThat(
-      scopes.includes(PredefinedScope.All),
+      scopes.length > 0,
       new RequestError({ code: 'auth.forbidden', status: 403 })
     );
 
