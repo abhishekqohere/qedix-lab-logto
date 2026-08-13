@@ -104,6 +104,11 @@ const createRouters = (tenant: TenantContext) => {
 
   // General anonymous router for publicly accessible APIs
   const anonymousRouter: AnonymousRouter = new Router();
+  anonymousRouter.get('/api/status/capabilities', async (ctx, next) => {
+    ctx.body = { available: true };
+
+    return next();
+  });
 
   const userRouter: UserRouter = new Router();
   userRouter.use(koaOidcAuth(tenant));
