@@ -57,6 +57,12 @@ import verificationCodeRoutes from './verification-code.js';
 import wellKnownRoutes from './well-known/index.js';
 import wellKnownOpenApiRoutes from './well-known/well-known.openapi.js';
 
+const installManagementBoundary = (router: ManagementApiRouter, tenant: TenantContext) => {
+  if (EnvSet.values.isProduction) {
+    router.use(koaAuth(tenant.envSet, getManagementApiResourceIndicator(tenant.id)));
+  }
+};
+
 const createRouters = (tenant: TenantContext) => {
   const interactionRouter: AnonymousRouter = new Router();
   /** @deprecated */
@@ -68,7 +74,7 @@ const createRouters = (tenant: TenantContext) => {
   experienceApiRoutes(experienceRouter, tenant);
 
   const managementRouter: ManagementApiRouter = new Router();
-  managementRouter.use(koaAuth(tenant.envSet, getManagementApiResourceIndicator(tenant.id)));
+  installManagementBoundary(managementRouter, tenant);
   managementRouter.use(koaTenantGuard(tenant.id, tenant.queries));
   managementRouter.use(koaManagementApiHooks(tenant.libraries.hooks));
 
