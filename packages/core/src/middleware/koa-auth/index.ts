@@ -1,4 +1,4 @@
-import { adminTenantId, defaultManagementApi, PredefinedScope } from '@logto/schemas';
+import { adminTenantId, defaultManagementApi } from '@logto/schemas';
 import type { Optional } from '@silverhand/essentials';
 import type { JWK } from 'jose';
 import { createLocalJWKSet, jwtVerify } from 'jose';
@@ -14,6 +14,7 @@ import { devConsole } from '#src/utils/console.js';
 
 import { type WithAuthContext, type TokenInfo } from './types.js';
 import { extractBearerTokenFromHeaders, getAdminTenantTokenValidationSet } from './utils.js';
+import hasManagementPermission from './has-management-permission.js';
 
 export * from './types.js';
 export * from './constants.js';
@@ -107,7 +108,7 @@ export default function koaAuth<StateT, ContextT extends IRouterParamContext, Re
     );
 
     assertThat(
-      scopes.includes(PredefinedScope.All),
+      hasManagementPermission(scopes),
       new RequestError({ code: 'auth.forbidden', status: 403 })
     );
 
