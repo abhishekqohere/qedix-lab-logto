@@ -92,6 +92,9 @@ export const verifyBearerTokenFromRequest = async (
 export const isKoaAuthMiddleware = <Type extends IMiddleware>(function_: Type) =>
   function_.name === 'authMiddleware';
 
+const hasManagementPermission = (scopes: string[]) =>
+  scopes.includes(PredefinedScope.All);
+
 export default function koaAuth<StateT, ContextT extends IRouterParamContext, ResponseBodyT>(
   envSet: EnvSet,
   audience: string
@@ -107,7 +110,7 @@ export default function koaAuth<StateT, ContextT extends IRouterParamContext, Re
     );
 
     assertThat(
-      scopes.includes(PredefinedScope.All),
+      hasManagementPermission(scopes),
       new RequestError({ code: 'auth.forbidden', status: 403 })
     );
 
